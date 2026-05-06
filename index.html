@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U.R.G.E - Level 1</title>
+<style>
+  body { margin:0; background:black; overflow:hidden; font-family:Arial; color:white; }
+  canvas { display:block; margin:auto; background:linear-gradient(#0a0a0a,#111); }
+
+  /* UI Buttons */
+  .btn {
+    position: absolute;
+    bottom: 20px;
+    width: 70px;
+    height: 70px;
+    background: rgba(255,255,255,0.1);
+    border: 2px solid white;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 70px;
+    font-size: 20px;
+    user-select: none;
+  }
+  #left { left: 20px; }
+  #right { left: 110px; }
+  #attack { right: 20px; background: rgba(255,0,0,0.2); }
+
+  /* Story screen */
+  #story {
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:black;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:20px;
+  }
+  #startBtn {
+    margin-top:20px;
+    padding:10px 20px;
+    background:white;
+    color:black;
+    border:none;
+    font-size:18px;
+  }
+</style>
+</head>
+
+<body>
+
+<div id="story">
+  <h2>U.R.G.E</h2>
+  <p>People once controlled their minds...</p>
+  <p>Now something else does.</p>
+  <p>U.R.G.E traps people in endless loops.</p>
+  <p>You are the one who fights back.</p>
+  <button id="startBtn">Start</button>
+</div>
+
+<canvas id="game" width="800" height="400"></canvas>
+
+<div id="left" class="btn">←</div>
+<div id="right" class="btn">→</div>
+<div id="attack" class="btn">⚔</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+// Hide canvas until start
+canvas.style.display = "none";
+
+document.getElementById("startBtn").onclick = () => {
+  document.getElementById("story").style.display = "none";
+  canvas.style.display = "block";
+  update();
+};
+
+// Player
+let player = { x:50, y:300, w:30, h:30, speed:5, attacking:false };
+
+// Enemy
+let enemy = { x:600, y:300, w:30, h:30, health:5 };
+
+// Focus
+let focus = 0;
+
+// Controls
+let moveLeft=false, moveRight=false, attack=false;
+
+// Button events
+document.getElementById("left").ontouchstart = ()=> moveLeft=true;
+document.getElementById("left").ontouchend = ()=> moveLeft=false;
+
+document.getElementById("right").ontouchstart = ()=> moveRight=true;
+document.getElementById("right").ontouchend = ()=> moveRight=false;
+
+document.getElementById("attack").ontouchstart = ()=> attack=true;
+document.getElementById("attack").ontouchend = ()=> attack=false;
+
+function update() {
+  // Movement
+  if (moveRight) player.x += player.speed;
+  if (moveLeft) player.x -= player.speed;
+
+  player.attacking = attack;
+
+  // Attack hit
+  if (player.attacking &&
+      player.x < enemy.x + enemy.w &&
+      player.x + player.w > enemy.x) {
+    enemy.health -= 0.05;
+    focus += 0.2;
+  }
+
+  // Enemy follows
+  if (enemy.x > player.x) enemy.x -= 1;
+  else enemy.x += 1;
+
+  // Damage
+  if (player.x < enemy.x + enemy.w &&
+      player.x + player.w > enemy.x) {
+    focus -= 0.1;
+  }
+
+  focus = Math.max(0, Math.min(100, focus));
+
+  draw();
+  requestAnimationFrame(update);
+}
+
+function draw() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // Player
+  ctx.fillStyle = player.attacking ? "yellow" : "white";
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+
+  // Enemy
+  ctx.fillStyle = "red";
+  ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
+
+  // Focus bar
+  ctx.fillStyle = "cyan";
+  ctx.fillRect(20,20,focus*2,10);
+  ctx.strokeStyle="white";
+  ctx.strokeRect(20,20,200,10);
+
+  // Win
+  if (enemy.health <= 0) {
+    ctx.fillStyle="white";
+    ctx.font="30px Arial";
+    ctx.fillText("You broke the loop!",250,200);
+  }
+}
+</script>
+
+</body>
+</html>
